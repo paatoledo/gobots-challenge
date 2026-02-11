@@ -1,0 +1,33 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/receiver_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Tenta conectar por 60 segundos antes de matar o app
+      initialization-fail-timeout: 60000
+      maximum-pool-size: 10
+
+  jpa:
+    open-in-view: false
+    # No Spring Boot 3, use 'database' em vez de 'database-platform'
+    database: postgresql
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+marketplace:
+  api:
+    url: ${MARKETPLACE_API_URL:http://localhost:8080}
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

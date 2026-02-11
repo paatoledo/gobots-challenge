@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: receiver-postgres
+    environment:
+      - POSTGRES_DB=receiver_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  receiver:
+    build: ./receiver
+    environment:
+      - MARKETPLACE_API_URL=http://marketplace:8080
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure # Se o banco demorar, o container reinicia sozinho
+    networks:
+      - backend
+
+  marketplace:
+    build: ./marketplace
+    ports:
+      - "8080:8080"
+    depends_on:
+      - receiver
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:
